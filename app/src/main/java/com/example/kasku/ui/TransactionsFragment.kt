@@ -16,6 +16,8 @@ import com.example.kasku.data.Categories
 import com.example.kasku.data.Transaction
 import com.example.kasku.databinding.FragmentTransactionsBinding
 import com.example.kasku.util.Format
+import android.content.SharedPreferences
+import com.example.kasku.util.NotifBadgeStore
 
 class TransactionsFragment : Fragment() {
 
@@ -31,12 +33,39 @@ class TransactionsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Profil di header (otomatis dari akun Firebase yang login)
+        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        val name = user?.displayName?.takeIf { it.isNotBlank() }
+            ?: user?.email?.substringBefore("@")
+            ?: "User"
+        b.tvUsername.text = name
+        b.tvAvatar.text = name.first().uppercase()
+        b.bellContainer.setOnClickListener {
+            NotifBadgeStore.clear(requireContext())   // titik merah hilang
+        }
+
+        b.ivLogout.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Keluar akun")
+                .setMessage("Yakin ingin keluar dari akun ini?")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Keluar") { _, _ ->
+                    com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
+                    startActivity(
+                        Intent(requireContext(), LoginActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    )
+                }
+                .show()
+        }
+
         val adapter = TransactionAdapter { t ->
             startActivity(
                 Intent(requireContext(), DetailActivity::class.java)
                     .putExtra(DetailActivity.EXTRA_ID, t.id)
             )
         }
+
         b.recycler.layoutManager = LinearLayoutManager(requireContext())
         b.recycler.adapter = adapter
 

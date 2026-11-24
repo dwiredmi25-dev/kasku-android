@@ -36,14 +36,22 @@ class SummaryFragment : Fragment() {
     private fun render(list: List<Transaction>) {
         val income = sumOf(list, Transaction.TYPE_INCOME)
         val expense = sumOf(list, Transaction.TYPE_EXPENSE)
+        val net = income - expense
+
         b.tvIncome.text = Format.rupiah(income)
         b.tvExpense.text = Format.rupiah(expense)
-        b.tvNet.text = Format.rupiah(income - expense)
+        b.tvNet.text = Format.rupiah(net)
+
+        // Kartu saldo: hijau-teal kalau positif, merah-oranye kalau minus.
+        b.layoutBalanceCard.setBackgroundResource(
+            if (net < 0) R.drawable.bg_balance_gradient_negative
+            else R.drawable.bg_balance_gradient
+        )
 
         val hasData = list.isNotEmpty()
         b.tvEmpty.isVisible = !hasData
         b.layoutChart.isVisible = hasData
-        b.layoutMonthly.isVisible = hasData
+        b.cardMonthly.isVisible = hasData
 
         val cal = Calendar.getInstance()
         val monthNames = resources.getStringArray(R.array.months)
@@ -75,7 +83,7 @@ class SummaryFragment : Fragment() {
                     Format.rupiah(sumOf(items, Transaction.TYPE_INCOME)),
                     Format.rupiah(sumOf(items, Transaction.TYPE_EXPENSE))
                 )
-                setPadding(0, pad, 0, pad)
+                setPadding(pad, pad, pad, pad)
             }
             b.layoutMonthly.addView(tv)
         }
