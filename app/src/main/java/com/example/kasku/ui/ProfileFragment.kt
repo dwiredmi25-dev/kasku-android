@@ -149,7 +149,7 @@ class ProfileFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) { ProfilePhotoStore.save(appCtx, id, uri) }
             if (ok) showAvatar()
-            else Toast.makeText(appCtx, "Gagal menyimpan foto", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(appCtx, R.string.photo_save_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

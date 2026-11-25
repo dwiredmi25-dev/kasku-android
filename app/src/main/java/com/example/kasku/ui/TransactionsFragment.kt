@@ -1,12 +1,17 @@
 package com.example.kasku.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -15,9 +20,10 @@ import com.example.kasku.R
 import com.example.kasku.data.Categories
 import com.example.kasku.data.Transaction
 import com.example.kasku.databinding.FragmentTransactionsBinding
+import com.example.kasku.reminder.ReminderScheduler
 import com.example.kasku.util.Format
-import android.content.SharedPreferences
 import com.example.kasku.util.NotifBadgeStore
+import com.google.firebase.auth.FirebaseAuth
 
 class TransactionsFragment : Fragment() {
 
@@ -34,23 +40,25 @@ class TransactionsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Profil di header (otomatis dari akun Firebase yang login)
-        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        val user = FirebaseAuth.getInstance().currentUser
         val name = user?.displayName?.takeIf { it.isNotBlank() }
             ?: user?.email?.substringBefore("@")
-            ?: "User"
+            ?: getString(R.string.default_username)
         b.tvUsername.text = name
         b.tvAvatar.text = name.first().uppercase()
+
         b.bellContainer.setOnClickListener {
             NotifBadgeStore.clear(requireContext())   // titik merah hilang
+            showReminderStatusDialog()
         }
 
         b.ivLogout.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Keluar akun")
-                .setMessage("Yakin ingin keluar dari akun ini?")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Keluar") { _, _ ->
-                    com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.logout) { _, _ ->
+                    FirebaseAuth.getInstance().signOut()
                     startActivity(
                         Intent(requireContext(), LoginActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -95,6 +103,26 @@ class TransactionsFragment : Fragment() {
             )
             adapter.submitList(list ?: emptyList())
         }
+    }
+
+    private fun showReminderStatusDialog() {
+        val ctx = requireContext()
+
+        // Sama dengan logika di ProfileFragment: izin dicabut = pengingat dianggap mati
+        val permissionMissing = Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(
+                    ctx, Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+        val isActive = ReminderScheduler.isEnabled(ctx) && !permissionMissing
+
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.reminder_status_title)
+            .setMessage(
+                if (isActive) R.string.reminder_status_active
+                else R.string.reminder_status_inactive
+            )
+            .setPositiveButton(R.string.reminder_status_close, null)
+            .show()
     }
 
     private fun setupFilters() {

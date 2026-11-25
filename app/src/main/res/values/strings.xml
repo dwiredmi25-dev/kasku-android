@@ -80,10 +80,18 @@
     <string name="reminder_switch">Pengingat harian (20.00)</string>
     <string name="dark_mode">Mode gelap</string>
     <string name="logout">Keluar</string>
+    <string name="logout_title">Keluar akun</string>
+    <string name="logout_message">Yakin ingin keluar dari akun ini?</string>
+    <string name="default_username">User</string>
+    <string name="photo_save_failed">Gagal menyimpan foto</string>
     <string name="notif_denied">Izin notifikasi ditolak. Pengingat tidak aktif.</string>
     <string name="reminder_title">Waktunya mencatat!</string>
     <string name="reminder_text">Jangan lupa catat transaksi hari ini di Kasku.</string>
     <string name="channel_name">Pengingat harian</string>
+    <string name="reminder_status_title">Status pengingat</string>
+    <string name="reminder_status_active">Pengingat harian aktif, setiap hari pukul 20.00</string>
+    <string name="reminder_status_inactive">Pengingat belum aktif</string>
+    <string name="reminder_status_close">Tutup</string>
 
     <string-array name="months">
         <item>Januari</item>
