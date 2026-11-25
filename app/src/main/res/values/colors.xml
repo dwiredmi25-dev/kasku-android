@@ -17,4 +17,8 @@
     <color name="income_bg">#DCFCE7</color>
     <color name="expense_bg">#FEE2E2</color>
     <color name="primary_soft">#E6F6F4</color>
+    <color name="logout_bg">#FDECEA</color>
+    <color name="logout_text">#C62828</color>
+    <color name="icon_circle_bg">#E3F2EF</color>
+    <color name="icon_tint">#11625F</color>
 </resources>
