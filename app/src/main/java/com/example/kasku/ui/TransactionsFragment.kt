@@ -3,6 +3,8 @@ package com.example.kasku.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,6 +14,7 @@ import android.widget.ArrayAdapter
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -31,6 +34,10 @@ class TransactionsFragment : Fragment() {
     private val b get() = _b!!
     private val vm: TransactionViewModel by activityViewModels()
 
+    // Disimpan agar avatar huruf bisa dikembalikan jika foto dihapus
+    private var avatarInitial: String = ""
+    private var avatarOriginalBg: Drawable? = null
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
         _b = FragmentTransactionsBinding.inflate(inflater, container, false)
         return b.root
@@ -45,7 +52,9 @@ class TransactionsFragment : Fragment() {
             ?: user?.email?.substringBefore("@")
             ?: getString(R.string.default_username)
         b.tvUsername.text = name
-        b.tvAvatar.text = name.first().uppercase()
+        avatarInitial = name.first().uppercase()
+        avatarOriginalBg = b.tvAvatar.background
+        b.tvAvatar.text = avatarInitial
 
         b.bellContainer.setOnClickListener {
             NotifBadgeStore.clear(requireContext())   // titik merah hilang
@@ -103,6 +112,36 @@ class TransactionsFragment : Fragment() {
             )
             adapter.submitList(list ?: emptyList())
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Foto ikut ter-update setelah diganti/dihapus di tab Profil
+        showHeaderAvatar()
+    }
+
+    private fun showHeaderAvatar() {
+        if (_b == null) return
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+        val bmp = ProfilePhotoStore.load(requireContext(), uid)
+        if (bmp != null) {
+            val square = cropToSquare(bmp)
+            val round = RoundedBitmapDrawableFactory.create(resources, square).apply {
+                isCircular = true
+            }
+            b.tvAvatar.background = round
+            b.tvAvatar.text = ""
+        } else {
+            b.tvAvatar.background = avatarOriginalBg
+            b.tvAvatar.text = avatarInitial
+        }
+    }
+
+    private fun cropToSquare(src: Bitmap): Bitmap {
+        val size = minOf(src.width, src.height)
+        val x = (src.width - size) / 2
+        val y = (src.height - size) / 2
+        return Bitmap.createBitmap(src, x, y, size, size)
     }
 
     private fun showReminderStatusDialog() {
