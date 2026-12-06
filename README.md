@@ -5,12 +5,12 @@ Kasku adalah aplikasi Android untuk mencatat pemasukan dan pengeluaran harian, d
 
 ## Download APK
 
-[**Unduh kasku-v1.1.apk**](https://github.com/dwiredmi25-dev/kasku-android/releases/download/v1.1/kasku-v1.1.apk)
+[**Unduh kasku-v1.2.apk**](https://github.com/dwiredmi25-dev/kasku-android/releases/download/v1.2/kasku-v1.2.apk )
 
 Semua versi rilis: [Releases](https://github.com/dwiredmi25-dev/kasku-android/releases)
 
 ### Cara memasang
-1. Unduh file `kasku-v1.1.apk` di HP Android.
+1. Unduh file `kasku-v1.2.apk` di HP Android.
 2. Buka file tersebut, lalu izinkan **Instal dari sumber tidak dikenal** jika diminta.
 3. Jika muncul peringatan Google Play Protect, pilih **Detail lainnya > Tetap instal**.
 4. Buka Kasku, daftar akun baru atau masuk, lalu mulai mencatat.
